@@ -20,6 +20,9 @@ def yf_symbol(s: str) -> str:
     if s.endswith(("=X", "=F")):
         return s
     from .symbols import is_oil
+    from .symbols import INDEX_TICKERS
+    if s in INDEX_TICKERS:
+        return INDEX_TICKERS[s]
     if is_oil(s):
         return "CL=F"
     if s.startswith("XAU"):

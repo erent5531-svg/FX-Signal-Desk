@@ -42,6 +42,12 @@ XAUUSD
 XAGUSD
 USOIL     # US crude oil (WTI futures, CL=F on Yahoo)
 
+# Indices and crypto (broker names and contract sizes differ)
+NAS100
+US500
+US30
+BTCUSD
+
 # More you can switch on by removing the # (each pair adds a little time to every update)
 # USDINR
 # USDZAR

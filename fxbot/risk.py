@@ -17,6 +17,8 @@ def pip_value_per_lot(symbol: str, price: float) -> tuple[float, bool]:
     s = symbol.upper().replace("/", "")
     pip = pip_size(s)
     from .symbols import is_oil
+    if s in ("NAS100", "US500", "US30", "BTCUSD"):
+        return 1.0, False   # contract size differs by broker
     if is_oil(s):
         return 10.0, False   # 1 lot is usually 1,000 barrels, so one cent = about 10 USD. Contract sizes differ by broker: check yours
     if s.startswith(("XAU", "XAG")):

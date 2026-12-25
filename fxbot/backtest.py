@@ -17,6 +17,8 @@ from .strategies import Signal
 
 def pip_size(symbol: str) -> float:
     s = symbol.upper().replace("=X", "").replace("/", "")
+    if s in ("NAS100", "US500", "US30", "BTCUSD"):
+        return 1.0
     if "JPY" in s:
         return 0.01
     if s in ("USOIL", "WTI", "WTIUSD", "XTIUSD", "CL=F"):
