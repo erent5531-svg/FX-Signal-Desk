@@ -18,6 +18,7 @@ _COMMON = {
                "mt5": {"suffix": "", "symbol_map": {}, "server_utc_offset_hours": None,
                        "commission_per_lot_round_turn": 0.0, "deviation_points": 20}},
     "risk": {
+        "strategy_risk_pct": {},          # optional lower budget per strategy, e.g. {"keltner": 0.5}
         "risk_pct": 1.0,                  # % of equity risked per trade (1% of 1,500 = 15)
         "max_trade_risk_pct": 2.0,        # a single trade may never risk more than this
         "max_total_risk_pct": 4.0,        # all open positions + pending orders together

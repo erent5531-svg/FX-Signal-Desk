@@ -137,7 +137,7 @@ def reaction(candles: list, ev_ts: int, dec: int, t_offset: int = 0) -> dict | N
     Candle times may be shifted by `t_offset` seconds (the dashboard uses IST). None when the candles do not cover the event."""
     if not candles or len(candles) < 6:
         return None
-    ts = ev_ts + t_offset
+    ts = ev_ts + (t_offset(ev_ts) if callable(t_offset) else t_offset)
     step = candles[1][0] - candles[0][0]
     idx = next((i for i, c in enumerate(candles) if c[0] <= ts < c[0] + step), None)
     if idx is None or idx + 1 >= len(candles):

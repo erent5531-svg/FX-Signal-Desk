@@ -265,7 +265,7 @@ button[aria-pressed="true"] { border-color: var(--hud); box-shadow: 0 0 0 1px va
       <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="#150d2e" stroke="#ff2e93" stroke-width="2"/><path d="M8 28l7-8 5 5 7-11 5 6" fill="none" stroke="#2dffb4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div><h1>FX Signal Desk</h1><div class="sub" id="upd"></div></div>
     </div>
-    <div class="stat"><span class="k">India time</span><b id="clk">--:--:--</b></div>
+    <div class="stat"><span class="k">New York saati</span><b id="clk">--:--:--</b></div>
     <div class="stat"><span class="k">Market</span><b id="sess">...</b></div>
     <div class="stat"><span class="k">Next big news</span><b id="nextnews">...</b></div>
     <div class="stat"><span class="k">Setups now</span><b id="nsig">...</b></div>
@@ -319,7 +319,7 @@ button[aria-pressed="true"] { border-color: var(--hud); box-shadow: 0 0 0 1px va
         <li>Coloured curves are the 50, 100 and 200 simple moving averages. Shaded vertical bands are the Asia, London and New York sessions.</li>
         <li>The blue line is the entry, the red area is the risk down to the stop, the green area is the reward up to TP1 and TP2.</li>
         <li>1H plan levels shows the swing highs and lows the 1-hour plan uses (violet). Choose which strategies count with the Strategies box under the chart.</li>
-        <li>Drag to move, scroll or pinch to zoom, press Fit to come back to the latest candles. Times are India time.</li>
+        <li>Drag to move, scroll or pinch to zoom, press Fit to come back to the latest candles. Times are New York saati.</li>
         <li>The Analysis chart is a snapshot rebuilt every ~5 minutes with all the overlays. Live price chart is TradingView's own live chart for the same pair and timeframe.</li>
         <li>A coloured dot on a pair or timeframe means the bot has a signal there (green buy, red sell, yellow if both).</li>
       </ul>
@@ -683,7 +683,7 @@ function draw() {
     ctx.fillStyle = lcol; ctx.fillRect(plotW + 1, ly - 8, AX - 1, 16); ctx.fillStyle = '#fff'; ctx.fillText(f(lc[4]), plotW + 6, ly);
   }
 
-  /* time axis (India time) */
+  /* time axis (New York saati) */
   ctx.fillStyle = T.bg; ctx.fillRect(0, plotH, W, AXH);
   ctx.strokeStyle = T.line; ctx.beginPath(); ctx.moveTo(0, plotH + 0.5); ctx.lineTo(W, plotH + 0.5); ctx.stroke();
   const every = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 192].find((k) => k * barW >= 78) || 192;
@@ -712,7 +712,7 @@ function draw() {
   }
   const hc = C[hov];
   const head1 = sym + ' · ' + TF.label + (TF.intraday ? ' · ' + AN.session : '');
-  const head2 = tDM(hc[0]) + ' ' + tHM(hc[0]) + ' IST   O ' + f(hc[1]) + '  H ' + f(hc[2]) + '  L ' + f(hc[3]) + '  C ' + f(hc[4]);
+  const head2 = tDM(hc[0]) + ' ' + tHM(hc[0]) + ' NY   O ' + f(hc[1]) + '  H ' + f(hc[2]) + '  L ' + f(hc[3]) + '  C ' + f(hc[4]);
   ctx.font = '600 12px ' + T.ui.split(' ').slice(1).join(' '); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   const w1 = Math.max(ctx.measureText(head1).width, 0);
   ctx.font = T.mono; const w2 = ctx.measureText(head2).width;
@@ -894,8 +894,8 @@ function renderStrategies() {
 }
 
 /* ---------- fundamental news (red = high, yellow = medium, green = low impact) ---------- */
-const IST = { timeZone: 'Asia/Kolkata' };
-const fmtDay = (ts) => new Date(ts * 1000).toLocaleDateString('en-IN', Object.assign({ weekday: 'short', day: 'numeric', month: 'short' }, IST));
+const IST = { timeZone: 'America/New_York' };
+const fmtDay = (ts) => new Date(ts * 1000).toLocaleDateString('tr-TR', Object.assign({ weekday: 'short', day: 'numeric', month: 'short' }, IST));
 const fmtT = (ts) => new Date(ts * 1000).toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit', hour12: false }, IST));
 const relT = (sec) => { const m = Math.round(Math.abs(sec) / 60), t = m < 60 ? m + 'm' : m < 2880 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : Math.round(m / 1440) + 'd'; return sec >= 0 ? 'in ' + t : t + ' ago'; };
 const ccysOf = (s) => s === 'USOIL' ? ['USD'] : [s.slice(0, 3), s.slice(3, 6)].filter((c) => c !== 'XAU' && c !== 'XAG');
@@ -914,7 +914,7 @@ function renderNews() {
   const cc = ccysOf(sym), box = $('#news'), now = Date.now() / 1000;
   $('#newsTitle').textContent = 'Fundamental news · ' + sym + ' (' + cc.join(' + ') + ')';
   const evs = NEWS && NEWS.ok ? NEWS.events.filter((e) => cc.includes(e.ccy) && e.ts > now - 6 * 3600) : null;
-  $('#newsNote').textContent = NEWS && NEWS.sample ? 'Sample events (demo). Times are India time.' : 'Times are India time. Source: free economic calendar, refreshed with every update.';
+  $('#newsNote').textContent = NEWS && NEWS.sample ? 'Sample events (demo). Times are New York saati.' : 'Times are New York saati. Source: free economic calendar, refreshed with every update.';
   if (!NEWS || !NEWS.ok) {
     const key = 'fb:' + cc.join() + (isDark() ? 'd' : 'l');
     if (newsMode !== key) {
@@ -946,7 +946,7 @@ function renderNews() {
 const TVSYM = (s) => s === 'USOIL' ? 'TVC:USOIL' : s.startsWith('XAU') ? 'OANDA:XAUUSD' : s.startsWith('XAG') ? 'OANDA:XAGUSD' : 'FX:' + s;
 function renderLive() {
   widget($('#live'), 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js', {
-    autosize: true, symbol: TVSYM(sym), interval: TFS[tf].tv, timezone: 'Asia/Kolkata', theme: isDark() ? 'dark' : 'light', style: '1',
+    autosize: true, symbol: TVSYM(sym), interval: TFS[tf].tv, timezone: 'America/New_York', theme: isDark() ? 'dark' : 'light', style: '1',
     locale: 'en', allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, support_host: 'https://www.tradingview.com' });
   const cp = document.querySelector('#live .tradingview-widget-copyright');
   if (cp) cp.insertAdjacentHTML('beforeend', ' · Chart blank? <a href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(TVSYM(sym)) + '&interval=' + TFS[tf].tv + '" target="_blank" rel="noopener">Open it on TradingView</a>');
@@ -1171,7 +1171,7 @@ function npEvent(e, b) {
     : (e.forecast ? `<div class="act"><input inputmode="decimal" placeholder="Real number, e.g. ${esc(e.forecast)}" aria-label="Real number for ${esc(e.title)}" data-npk="${key}" value="${esc(NPACT[npKey(e, b.symbol)] || '')}"></div>` : '');
   return `<div class="ev"><div class="t1"><span class="ccy">${esc(e.ccy)}</span><b>${esc(e.title)}</b><span class="pill">${esc(e.label)}</span>` +
     `<span class="cd" data-ts="${e.ts}">${e.past ? 'released ' + relT(e.ts - now) : relT(e.ts - now)}</span></div>` +
-    `<div class="note">${esc(fmtDay(e.ts))} ${esc(fmtT(e.ts))} India time</div>` +
+    `<div class="note">${esc(fmtDay(e.ts))} ${esc(fmtT(e.ts))} New York saati</div>` +
     (e.forecast || e.previous ? `<div class="nums">${e.forecast ? '<div><span>Forecast</span> ' + esc(e.forecast) + '</div>' : ''}${e.previous ? '<div><span>Previous</span> ' + esc(e.previous) + '</div>' : ''}</div>` : '') +
     (r ? `<div class="ifs"><span>${esc(r.up_label)}: ${npBadge(r.up)}</span><span>${esc(r.down_label)}: ${npBadge(r.down)}</span></div>` : '') +
     `<div class="note">${esc(e.note)}${e.expect ? ' ' + esc(e.expect) : ''}</div>` + input + `<div class="npr" data-r="${key}">${npResult(e, b)}</div>` + npReaction(e) + '</div>';
@@ -1215,8 +1215,36 @@ function npCountdown() { const now = Date.now() / 1000; document.querySelectorAl
   TFLIST = IDX.tfs; TFS = Object.fromEntries(TFLIST.map((t) => [t.key, t]));
   if (!IDX.pairs.some((p) => p.symbol === sym)) sym = IDX.pairs[0].symbol;
   $('#demo').hidden = !IDX.demo;
-  $('#upd').textContent = 'Updated ' + new Date(IDX.generated).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' IST';
+  $('#upd').textContent = 'Updated ' + new Date(IDX.generated).toLocaleString('en-IN', { timeZone: 'America/New_York', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' NY';
   renderHero(); statusTick(); setInterval(statusTick, 1000);
   await selectPair(sym, true); tick(); setInterval(tick, 30000);
+})();
+</script>
+
+<script>
+(() => { const M = {"Market": "Piyasa", "Next big news": "Sıradaki önemli haber", "Setups now": "Güncel fırsatlar", "Theme: Dark": "Tema: Koyu", "Theme: Light": "Tema: Açık", "Theme: Auto": "Tema: Otomatik", "Currency strength, last 24 hours": "Para birimi gücü, son 24 saat", "News trading playbook": "Haber işlem rehberi", "Show this section": "Bu bölümü göster", "Rules for trading news": "Haberde işlem kuralları", "Analysis chart": "Analiz grafiği", "Live price chart": "Canlı fiyat grafiği", "Fit": "Sığdır", "Reset layers": "Katmanları sıfırla", "How to read this chart": "Grafik nasıl okunur", "Multi-timeframe workflow": "Çoklu zaman dilimi akışı", "Strategies": "Stratejiler", "Trend, averages and range": "Trend, ortalamalar ve aralık", "Patterns": "Formasyonlar", "Key levels": "Önemli seviyeler", "Fundamental news": "Temel haberler", "High impact": "Yüksek etki", "Medium": "Orta", "Low": "Düşük", "Latest headlines": "Son başlıklar", "Best setup right now": "Şu anki en iyi fırsat", "Why this trade": "Bu işlemin gerekçesi", "Confirmations": "Onaylar", "Open the chart": "Grafiği aç", "Signals now": "Güncel sinyaller", "Signals": "Sinyaller", "Past signals": "Geçmiş sinyaller", "Active trade": "Açık işlem", "Entry": "Giriş", "Stop loss": "Zarar durdur", "Price": "Fiyat", "Level": "Seviye", "Pips": "Pip", "Structure": "Yapı", "Range": "Aralık", "Session now": "Şu anki seans", "Sessions": "Seanslar", "Buy": "Al", "Sell": "Sat", "Wait": "Bekle", "BUY": "AL", "SELL": "SAT", "WAIT": "BEKLE", "Waiting": "Bekliyor", "Wait for": "Beklenen", "What to watch": "İzlenecekler", "Bullish": "Yükseliş", "Bearish": "Düşüş", "Neutral": "Nötr", "News": "Haberler", "Forecast": "Beklenti", "Previous": "Önceki", "Minor levels": "Küçük seviyeler", "Light": "Açık", "Dark": "Koyu", "Auto": "Otomatik", "Closed for the weekend": "Hafta sonu kapalı", "Quiet hours": "Sakin saatler", "Signals are mechanical setups, not predictions or financial advice. Risk 1% or less per trade and paper trade first. Do not open new trades just before or after high-impact news.": "Sinyaller mekanik kurulumlardır; tahmin veya yatırım tavsiyesi değildir. İşlem başına en fazla %1 risk al, önce demoda dene. Önemli haberlerden hemen önce ve sonra yeni işlem açma."};
+const one = n => { const k = n.nodeValue.trim(), p = n.parentNode; if (!Object.hasOwn(M, k) || !p || /^(SCRIPT|STYLE)$/.test(p.nodeName)) return;
+  if (p.nodeName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', k); n.nodeValue = n.nodeValue.replace(k, M[k]); };
+const walk = r => { if (r.nodeType === 3) return one(r); const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) one(n); };
+walk(document.body);
+new MutationObserver(l => l.forEach(x => x.type === 'characterData' ? one(x.target) : x.addedNodes.forEach(walk))).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<section id="xt" style="max-width:900px;margin:16px auto;padding:0 16px;line-height:1.7;overflow-x:auto"></section>
+<script>
+(async () => {
+  const get = n => fetch('data/' + n + '.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const x = (await get('extra')) || { open: [], stats: [] }, news = (await get('news')) || { events: [] };
+  const el = document.getElementById('xt'), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const ny = (t, o) => new Date(t).toLocaleString('tr-TR', Object.assign({ timeZone: 'America/New_York' }, o));
+  const table = (h, rows) => rows.length ? '<table style="width:100%;text-align:left"><tr>' + h.map(c => '<th>' + c).join('') + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c)).join('')).join('') + '</table>' : '<p>Henüz veri yok.</p>';
+  const ev = news.events.filter(e => e.ts * 1000 > Date.now() - 36e5 && e.impact !== 'Low').sort((a, b) => a.ts - b.ts).slice(0, 40);
+  el.innerHTML = '<h2>Sinyal karnesi</h2>' + table(['Strateji', 'Sonuçlanan', 'Başarı %', 'Toplam R'], x.stats.map(s => [s.strategy, s.n, s.win, s.r]))
+    + '<h2>Açık sinyaller</h2>' + table(['Parite', 'Yön', 'Strateji', 'Giriş / SL / TP', 'Uyarı'], x.open.map(o => [o.symbol + ' ' + o.tf, o.side > 0 ? 'AL' : 'SAT', o.strategy, [o.entry, o.sl, o.tp].map(v => +(+v).toFixed(5)).join(' / '), [+o.news ? 'BEKLE: haber' : '', +o.corr ? 'Benzer pozisyon var' : ''].filter(Boolean).join(', ') || '-']))
+    + '<h2>Ekonomik takvim (New York)</h2>' + table(['Zaman', 'Para', 'Etki', 'Haber'], ev.map(e => [ny(e.ts * 1000, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), e.ccy, e.impact, e.title]))
+    + '<h2>Risk hesaplayıcı</h2>' + [['bal', 'Bakiye ($)', 1000], ['pct', 'Risk %', 1], ['pips', 'Stop (pip)', 20], ['pv', '1 lot pip değeri ($)', 10]].map(f => '<label style="display:block">' + f[1] + ' <input id="x_' + f[0] + '" type="number" inputmode="decimal" value="' + f[2] + '" style="font-size:16px;width:8em"></label>').join('') + '<p id="x_out"></p>';
+  const calc = () => { const v = k => +document.getElementById('x_' + k).value, risk = v('bal') * v('pct') / 100, lot = risk / (v('pips') * v('pv'));
+    document.getElementById('x_out').textContent = isFinite(lot) && lot > 0 ? 'Risk: $' + risk.toFixed(2) + ' · Lot: ' + (Math.floor(lot * 100 + 1e-9) / 100).toFixed(2) : 'Değerleri gir.'; };
+  el.addEventListener('input', calc); calc();
 })();
 </script>

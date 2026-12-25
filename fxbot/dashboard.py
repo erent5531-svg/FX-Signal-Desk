@@ -24,7 +24,9 @@ from .scanner import closed_only
 from .sessions import session_labels
 from .zones import sma_series
 
-IST_OFFSET = 19800  # the chart axis shows India time
+def ny_offset(ts: int) -> int:
+    """UTC offset of New York at that moment (handles daylight saving). The chart axis shows New York time."""
+    return int(pd.Timestamp(ts, unit="s", tz="UTC").tz_convert("America/New_York").utcoffset().total_seconds())
 N_CANDLES = {"1m": 700, "5m": 600}
 DEFAULT_N = 500
 TEMPLATE = os.path.join(os.path.dirname(__file__), "templates", "dashboard.html")
@@ -32,7 +34,8 @@ WRAP = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
 
 
 def _t(x) -> int:
-    return int(pd.Timestamp(x).timestamp()) + IST_OFFSET
+    ts = int(pd.Timestamp(x).timestamp())
+    return ts + ny_offset(ts)
 
 
 def _clean(o):
@@ -56,7 +59,7 @@ def _candles(df: pd.DataFrame, dec: int, n: int):
 
 
 def _stamp(an: dict) -> dict:
-    """Convert every ISO time in the analysis to chart seconds (IST axis)."""
+    """Convert every ISO time in the analysis to chart seconds (New York axis)."""
     for L in an["levels"]:
         L["t"] = _t(L["t0"]) if L.get("t0") else None
     for grp in an["zones"].values():
@@ -235,7 +238,7 @@ def build(symbols=None, out_dir: str = "docs", frames=None, news=None, demo: boo
         heads = sample_headlines() if demo else fetch_headlines()
         infos = {sy: dict(bias=(d.get("workflow") or {}).get("bias"), trend=(((d.get("workflow") or {}).get("plan") or {}).get("trend") or {}).get("structure"))
                  for sy, d in pairs.items()}
-        play = newsplay.build(events, index_pairs, c15, t_offset=IST_OFFSET, hours_ahead=nt.get("hours_ahead", 96), hours_back=nt.get("hours_back", 30),
+        play = newsplay.build(events, index_pairs, c15, t_offset=ny_offset, hours_ahead=nt.get("hours_ahead", 96), hours_back=nt.get("hours_back", 30),
                               symbols=nt.get("symbols"), infos=infos, headlines=heads, strength=strength(index_pairs))
     index = dict(generated=pd.Timestamp.now(tz="UTC").isoformat(), demo=demo, tfs=tf_list, pairs=index_pairs,
                  strategies=strat_list, families=FAMILIES, workflow=cfg["workflow"], strength=strength(index_pairs), newsplay=play)
@@ -251,6 +254,8 @@ def build(symbols=None, out_dir: str = "docs", frames=None, news=None, demo: boo
             json.dumps(_clean(obj), separators=(",", ":")))
         dump("index.json", index)
         dump("news.json", news)
+        from .journal import extra
+        dump("extra.json", extra())
         for sym, d in pairs.items():
             dump(f"{sym}.json", d)
     head, _, body = tpl.partition("<style>")  # the template starts with <title> and the font link, then <style>

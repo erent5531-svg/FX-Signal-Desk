@@ -554,7 +554,7 @@ def analyze(symbol: str, mode: str, df: pd.DataFrame, df_htf: pd.DataFrame | Non
 def format_text(an: dict) -> str:
     d, s = an["price_dec"], an["signal"]
     t = pd.Timestamp(an["time"])
-    stamp = f"{t.tz_convert(IST):%d %b %H:%M} IST / {t.tz_convert(NY):%H:%M} NY"
+    stamp = f"{t.tz_convert(NY):%d %b %H:%M} NY"
     head = f"{an['symbol']} {an['mode']} ({an['interval']}) | price {an['price']:.{d}f} | {an['session']} | {stamp}"
     if not s:
         lines = [f"⚪ NO TRADE - {head}", f"Trend: {an['trend']['label']} ({an['trend']['structure']})", "Wait for:"]

@@ -245,7 +245,8 @@ class RiskManager:
         # --- 7. position size from the real equity
         size = None
         if stop_dist > 0:
-            size = size_position(eq, r["risk_pct"], exec_px, p.sl, spec, r["slippage_pips"])
+            budget = min(r["risk_pct"], r.get("strategy_risk_pct", {}).get(p.strategy, r["risk_pct"]))
+            size = size_position(eq, budget, exec_px, p.sl, spec, r["slippage_pips"])
             d.checks["size"] = dict(volume=size.volume, risk_money=size.risk_money, target=size.risk_money_target,
                                     loss_per_lot=size.loss_per_lot, stop_pips=size.stop_pips)
             if not size.ok:
